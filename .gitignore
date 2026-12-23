@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.local.json
+audit-report.html
+audit-report.json
+.DS_Store

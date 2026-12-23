@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="vibe-vps-audit helps ship vibe-coded apps without leaking your database or blowing up your cloud bill.">
+  <meta name="theme-color" content="#090b10">
+  <title>vibe-vps-audit — Ship Safe, Spend Less</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: #10141c;
+      --panel-2: #141a24;
+      --line: #253044;
+      --text: #f4f7fb;
+      --muted: #96a2b5;
+      --green: #62e6a5;
+      --green-dark: #1e9d68;
+      --blue: #72a7ff;
+      --yellow: #ffd166;
+      --red: #ff6b7a;
+      --shadow: 0 20px 70px rgba(0, 0, 0, .28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 80% -10%, rgba(65, 113, 220, .18), transparent 34rem),
+        radial-gradient(circle at 12% 8%, rgba(54, 179, 126, .11), transparent 28rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+    }
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      color: #07110d;
+      background: var(--green);
+      border-radius: 8px;
+      font-size: 15px;
+      box-shadow: 0 0 24px rgba(98, 230, 165, .3);
+    }
+    .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 14px; }
+    .nav-links a:hover { color: var(--text); }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 58px;
+      align-items: center;
+      min-height: 650px;
+      padding: 70px 0 90px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border: 1px solid rgba(98,230,165,.25);
+      border-radius: 99px;
+      color: var(--green);
+      background: rgba(98,230,165,.06);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    h1 {
+      max-width: 720px;
+      margin: 20px 0;
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: .99;
+      letter-spacing: -.065em;
+    }
+    h1 span { color: var(--green); }
+    .hero-copy { max-width: 610px; color: var(--muted); font-size: 18px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 18px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: var(--panel-2);
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); border-color: #49617f; }
+    .button.primary { color: #06120d; border-color: var(--green); background: var(--green); }
+    .button.primary:hover { background: #8af2bd; }
+    .fineprint { color: #6e7b8f; font-size: 12px; }
+    .install-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 620px;
+      padding: 10px 10px 10px 15px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #0c1118;
+      box-shadow: var(--shadow);
+    }
+    .install-box code { flex: 1; overflow: auto; color: #c9d4e4; font: 12px/1.5 "SFMono-Regular", Consolas, monospace; white-space: nowrap; }
+    .copy-btn { flex: 0 0 auto; min-height: 34px; padding: 0 12px; font-size: 12px; }
+    .terminal {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #29374c;
+      border-radius: 16px;
+      background: #0c1118;
+      box-shadow: 0 25px 90px rgba(0, 0, 0, .4);
+    }
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border-bottom: 1px solid #202b3b;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .traffic { display: flex; gap: 6px; }
+    .traffic i { width: 9px; height: 9px; border-radius: 50%; background: #ef6b74; }
+    .traffic i:nth-child(2) { background: #f5c563; }
+    .traffic i:nth-child(3) { background: #62e6a5; }
+    .terminal-body { padding: 20px; }
+    .terminal pre {
+      min-height: 260px;
+      margin: 0;
+      color: #b9c5d5;
+      font: 12px/1.75 "SFMono-Regular", Consolas, monospace;
+      white-space: pre-wrap;
+    }
+    .prompt { color: var(--green); }
+    .danger { color: var(--red); }
+    .ok { color: var(--green); }
+    .score-row { display: flex; align-items: end; justify-content: space-between; margin-top: 16px; padding-top: 17px; border-top: 1px solid #202b3b; }
+    .score-label { color: var(--muted); font-size: 12px; }
+    .score { color: var(--red); font-size: 45px; line-height: 1; font-weight: 850; letter-spacing: -.07em; }
+    .grade { padding: 7px 10px; color: #ffd5d8; border: 1px solid rgba(255,107,122,.35); border-radius: 7px; background: rgba(255,107,122,.1); font-size: 13px; font-weight: 800; }
+    .terminal.after .score { color: var(--green); }
+    .terminal.after .grade { color: #baffd9; border-color: rgba(98,230,165,.35); background: rgba(98,230,165,.1); }
+    .toggle { display: flex; gap: 5px; margin-bottom: 18px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #0b1017; }
+    .toggle button { flex: 1; padding: 9px 10px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .toggle button.active { color: var(--text); background: var(--panel-2); box-shadow: 0 2px 9px rgba(0,0,0,.25); }
+    section { padding: 92px 0; }
+    .section-heading { max-width: 650px; margin-bottom: 32px; }
+    .kicker { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { margin: 8px 0 12px; font-size: clamp(30px, 4vw, 48px); line-height: 1.05; letter-spacing: -.05em; }
+    .section-heading p { margin: 0; color: var(--muted); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(20,26,36,.96), rgba(13,17,24,.96)); }
+    .card:hover { border-color: #3d536e; }
+    .icon { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 18px; border: 1px solid rgba(98,230,165,.22); border-radius: 10px; color: var(--green); background: rgba(98,230,165,.08); font-size: 18px; }
+    h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -.02em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .services { border-top: 1px solid rgba(37,48,68,.65); }
+    .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .price-card { position: relative; display: flex; flex-direction: column; padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .price-card.featured { border-color: rgba(98,230,165,.65); box-shadow: 0 0 45px rgba(98,230,165,.08); }
+    .popular { position: absolute; top: 16px; right: 16px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .price-card h3 { font-size: 20px; }
+    .price { margin: 13px 0 4px; font-size: 38px; font-weight: 850; letter-spacing: -.06em; }
+    .price small { color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+    .price-card > p { min-height: 48px; margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .list { display: grid; gap: 10px; margin: 0 0 25px; padding: 0; list-style: none; color: #c5cfdd; font-size: 13px; }
+    .list li::before { content: "✓"; margin-right: 9px; color: var(--green); font-weight: 800; }
+    .price-card .button { width: 100%; margin-top: auto; }
+    .callout { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 30px; border: 1px solid rgba(114,167,255,.25); border-radius: var(--radius); background: linear-gradient(110deg, rgba(35,68,125,.22), rgba(17,24,37,.72)); }
+    .callout h2 { margin: 0 0 7px; font-size: 28px; }
+    .callout p { margin: 0; color: var(--muted); }
+    footer { padding: 30px 0 42px; border-top: 1px solid rgba(37,48,68,.65); color: #758197; font-size: 13px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 45px; }
+      .hero-terminal { max-width: 650px; }
+      .features, .pricing { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .nav-links { display: none; }
+      .hero { min-height: auto; padding: 45px 0 65px; }
+      h1 { font-size: 47px; }
+      .hero-copy { font-size: 16px; }
+      .install-box { align-items: stretch; flex-direction: column; padding: 13px; }
+      .install-box code { white-space: normal; overflow: visible; }
+      .copy-btn { width: 100%; }
+      section { padding: 65px 0; }
+      .features, .pricing { grid-template-columns: 1fr; }
+      .callout, .footer-inner { align-items: flex-start; flex-direction: column; }
+      .callout .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#">
+      <span class="brand-mark">⌁</span>
+      <span>vibe-vps-audit</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#audit">Audit</a>
+      <a href="#hardening">Hardening</a>
+      <a href="#services">SRE Services</a>
+    </nav>
+    <a class="button" href="https://github.com/sixgod-Code/vibe-vps-audit" target="_blank" rel="noopener">View on GitHub ↗</a>
+  </header>
+
+  <main>
+    <section class="wrap hero" id="audit">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> VPS security, without the guesswork</div>
+        <h1>Ship vibe-coded apps <span>without the blast radius.</span></h1>
+        <p class="hero-copy">A focused audit and hardening toolkit for indie hackers and small teams. Lock down your VPS, protect your database, and keep surprise cloud bills from becoming your next incident.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/sixgod-Code/vibe-vps-audit" target="_blank" rel="noopener">Explore the repo <span>→</span></a>
+          <a class="button" href="#services">Get production-ready</a>
+        </div>
+        <div class="install-box" aria-label="Install command">
+          <code id="install-command">curl -fsSL https://raw.githubusercontent.com/sixgod-Code/vibe-vps-audit/main/install.sh | bash</code>
+          <button class="button copy-btn" id="copy-button" type="button">Copy command</button>
+        </div>
+        <div class="fineprint">Open source · Runs locally on your server · No telemetry</div>
+      </div>
+
+      <div class="hero-terminal">
+        <div class="toggle" role="tablist" aria-label="Audit result">
+          <button class="active" id="before-tab" type="button" role="tab" aria-selected="true">Typical VPS</button>
+          <button id="after-tab" type="button" role="tab" aria-selected="false">After hardening</button>
+        </div>
+        <div class="terminal" id="terminal">
+          <div class="terminal-head">
+            <span class="traffic"><i></i><i></i><i></i></span>
+            <span id="terminal-title">audit --target production</span>
+            <span>bash</span>
+          </div>
+          <div class="terminal-body">
+            <pre id="terminal-output"><span class="prompt">$</span> vibe-vps-audit scan
+
+[network] public ports detected: <span class="danger">22, 80, 443, 5432</span>
+[ssh] password authentication: <span class="danger">enabled</span>
+[secrets] .env permissions: <span class="danger">0644 (world-readable)</span>
+[docker] socket mounted into app: <span class="danger">yes</span>
+[resources] memory limit: <span class="danger">unbounded</span>
+
+<span class="danger">5 high-risk findings require attention.</span></pre>
+            <div class="score-row">
+              <div><div class="score-label">Security score</div><div class="score" id="score">42<span style="font-size:20px">/100</span></div></div>
+              <div class="grade" id="grade">Grade F</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="hardening">
+      <div class="section-heading">
+        <div class="kicker">A practical security baseline</div>
+        <h2>Small fixes. Massive downside protection.</h2>
+        <p>Designed for the messy reality of fast-moving, AI-assisted builds: one VPS, a few containers, and no dedicated platform team.</p>
+      </div>
+      <div class="features">
+        <article class="card"><div class="icon">⌁</div><h3>Firewall / Ports</h3><p>Find exposed services and apply a deny-by-default firewall policy that keeps databases and internal tooling private.</p></article>
+        <article class="card"><div class="icon">⌘</div><h3>SSH</h3><p>Move to key-only access, disable root login, and make brute-force attacks boring with sane SSH hardening.</p></article>
+        <article class="card"><div class="icon">▣</div><h3>Docker Security</h3><p>Spot risky socket mounts, privileged containers, weak images, and missing resource limits before they become incidents.</p></article>
+        <article class="card"><div class="icon">◆</div><h3><code>.env</code> Secrets</h3><p>Catch world-readable secrets, unsafe Git history, and credentials that accidentally escaped into logs or images.</p></article>
+        <article class="card"><div class="icon">↗</div><h3>TLS / Proxy</h3><p>Put your app behind a clean reverse proxy with HTTPS, secure headers, and a renewal path that does not rely on memory.</p></article>
+        <article class="card"><div class="icon">◒</div><h3>Cost &amp; OOM Guardrails</h3><p>Set memory, CPU, disk, and log boundaries so a runaway process cannot turn a $10 server into a surprise invoice.</p></article>
+      </div>
+    </section>
+
+    <section class="services" id="services">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Need a second set of eyes?</div>
+          <h2>SRE hardening, at a fixed price.</h2>
+          <p>No mystery retainers or open-ended consulting. Pick the level of confidence you need and get a clear handoff.</p>
+        </div>
+        <div class="pricing">
+          <article class="price-card">
+            <h3>Ship-Safe Express</h3>
+            <div class="price">$299 <small>one-time</small></div>
+            <p>A focused pass for one VPS and one production app.</p>
+            <ul class="list"><li>90-minute live hardening session</li><li>Firewall, SSH, secrets, TLS review</li><li>Prioritized findings report</li><li>7 days of async follow-up</li></ul>
+            <a class="button" href="https://github.com/sixgod-Code/vibe-vps-audit/issues/new?title=Ship-Safe%20Express%20consultation" target="_blank" rel="noopener">Open a request ↗</a>
+          </article>
+          <article class="price-card featured">
+            <div class="popular">Most popular</div>
+            <h3>Full Production Stack</h3>
+            <div class="price">$599 <small>one-time</small></div>
+            <p>End-to-end hardening for an app you are ready to trust.</p>
+            <ul class="list"><li>Everything in Ship-Safe Express</li><li>Docker and deploy pipeline review</li><li>Backups, monitoring, and recovery plan</li><li>Runbook and recorded handoff</li></ul>
+            <a class="button primary" href="https://github.com/sixgod-Code/vibe-vps-audit/issues/new?title=Full%20Production%20Stack%20consultation" target="_blank" rel="noopener">Start a request ↗</a>
+          </article>
+          <article class="price-card">
+            <h3>SRE Guard</h3>
+            <div class="price">$199 <small>/ month</small></div>
+            <p>Ongoing confidence after your first deploy.</p>
+            <ul class="list"><li>Monthly security and cost review</li><li>Patch and dependency guidance</li><li>Incident triage via async support</li><li>Quarterly resilience check</li></ul>
+            <a class="button" href="https://github.com/sixgod-Code/vibe-vps-audit/issues/new?title=SRE%20Guard%20subscription" target="_blank" rel="noopener">Talk about SRE Guard ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="callout">
+        <div>
+          <h2>Make “it works on my VPS” mean something.</h2>
+          <p>Read the open-source checks, or bring in a human before your first real customer does.</p>
+        </div>
+        <a class="button primary" href="https://github.com/sixgod-Code/vibe-vps-audit/blob/main/docs/SRE_CONSULTING.md" target="_blank" rel="noopener">Read SRE consulting guide ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2025 vibe-vps-audit · Built for shipping with fewer regrets.</div>
+      <div class="footer-links">
+        <a href="https://github.com/sixgod-Code/vibe-vps-audit" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/sixgod-Code/vibe-vps-audit/blob/main/docs/SRE_CONSULTING.md" target="_blank" rel="noopener">Consulting</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const command = document.getElementById("install-command").textContent;
+    const copyButton = document.getElementById("copy-button");
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        copyButton.textContent = "Copied ✓";
+        setTimeout(() => copyButton.textContent = "Copy command", 1800);
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = command;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+        copyButton.textContent = "Copied ✓";
+        setTimeout(() => copyButton.textContent = "Copy command", 1800);
+      }
+    });
+
+    const beforeTab = document.getElementById("before-tab");
+    const afterTab = document.getElementById("after-tab");
+    const terminal = document.getElementById("terminal");
+    const output = document.getElementById("terminal-output");
+    const score = document.getElementById("score");
+    const grade = document.getElementById("grade");
+    const title = document.getElementById("terminal-title");
+
+    const before = `<span class="prompt">$</span> vibe-vps-audit scan
+
+[network] public ports detected: <span class="danger">22, 80, 443, 5432</span>
+[ssh] password authentication: <span class="danger">enabled</span>
+[secrets] .env permissions: <span class="danger">0644 (world-readable)</span>
+[docker] socket mounted into app: <span class="danger">yes</span>
+[resources] memory limit: <span class="danger">unbounded</span>
+
+<span class="danger">5 high-risk findings require attention.</span>`;
+
+    const after = `<span class="prompt">$</span> vibe-vps-audit scan
+
+[network] public ports detected: <span class="ok">80, 443</span>
+[ssh] key-only access + fail2ban: <span class="ok">enabled</span>
+[secrets] .env permissions: <span class="ok">0600 (protected)</span>
+[docker] rootless + resource limits: <span class="ok">enabled</span>
+[resources] memory / log guardrails: <span class="ok">configured</span>
+
+<span class="ok">0 high-risk findings. Ready to ship.</span>`;
+
+    function setMode(mode) {
+      const isAfter = mode === "after";
+      beforeTab.classList.toggle("active", !isAfter);
+      afterTab.classList.toggle("active", isAfter);
+      beforeTab.setAttribute("aria-selected", String(!isAfter));
+      afterTab.setAttribute("aria-selected", String(isAfter));
+      terminal.classList.toggle("after", isAfter);
+      output.innerHTML = isAfter ? after : before;
+      score.innerHTML = isAfter ? '96<span style="font-size:20px">/100</span>' : '42<span style="font-size:20px">/100</span>';
+      grade.textContent = isAfter ? "Grade A" : "Grade F";
+      title.textContent = isAfter ? "harden --target production" : "audit --target production";
+    }
+    beforeTab.addEventListener("click", () => setMode("before"));
+    afterTab.addEventListener("click", () => setMode("after"));
+  </script>
+</body>
+</html>
