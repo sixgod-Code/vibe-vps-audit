@@ -1,10 +1,10 @@
- # Vibe VPS Audit
+# Vibe VPS Audit
 
 **AI makes shipping a VPS app take 10 minutes—and accidentally exposing Postgres, Redis, `.env`, or Docker root takes 10 seconds.**
 
 A zero-dependency, single-file Linux and Docker security & cost guardrail auditor for Vibe Coders shipping from Cursor, Bolt, Lovable, v0, or Replit to Vultr, Hetzner, DigitalOcean, Lightsail, and GCP.
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)](#)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Read-Only Safe](https://img.shields.io/badge/audit-read--only-success)](#)
