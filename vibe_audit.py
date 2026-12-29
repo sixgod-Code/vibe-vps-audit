@@ -198,7 +198,7 @@ def audit(args):
         ok = mat.isdigit() and int(mat) <= 6
         add(finding("B4", "B", "MaxAuthTries", "MEDIUM", "PASS" if ok else "WARN",
                     "MaxAuthTries=%s." % mat if mat else "Not explicitly configured.",
-                    "echo 'MaxAuthTries 6' | sudo tee /etc/ssh/sshd_config.d/99-hardening.conf && sudo systemctl reload sshd"))
+                    "echo 'MaxAuthTries 6' | sudo tee /etc/ssh/sshd_config.d/01-hardening.conf && sudo systemctl reload sshd"))
     else:
         add(finding("B1", "B", "SSH configuration", "INFO", "SKIP", "sshd_config was not readable.", ""))
 

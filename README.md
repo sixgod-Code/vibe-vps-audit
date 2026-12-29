@@ -189,26 +189,35 @@ sudo ufw status verbose
 
 **第一步：先确认你已经配置好 SSH 公钥登录，并且新开一个终端窗口不用输密码就能登上去！**
 
-确认无误后，再写入加固配置并安装 `fail2ban`：
+> ⚠️ **云镜像优先级避坑（必看）：** OpenSSH 采用 **first-match-wins（先匹配生效）** 规则，而现代 Debian / Ubuntu 云镜像在 `/etc/ssh/sshd_config.d/` 下常自带 `50-cloud-init.conf`（内含 `PasswordAuthentication yes`）。如果把加固文件命名为 `99-hardening.conf`，会被 `50-cloud-init.conf` 直接覆盖失效！因此**必须使用 `01-hardening.conf` 排在 `50` 之前**。
+
+确认公钥免密正常后，写入高优先级加固配置、复核实际生效参数并安装 `fail2ban`：
 
 ```bash
-# 写入独立加固配置（优先级高于主配置默认值）
-sudo tee /etc/ssh/sshd_config.d/99-hardening.conf << 'EOF'
+# 写入高优先级独立加固配置（01-*.conf 排在 50-cloud-init.conf 之前，确保先匹配生效）
+sudo tee /etc/ssh/sshd_config.d/01-hardening.conf << 'EOF'
 PermitRootLogin no
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 PubkeyAuthentication yes
 MaxAuthTries 6
 EOF
+sudo chmod 600 /etc/ssh/sshd_config.d/01-hardening.conf
 
 # 先检查语法再平滑重载，防止配置写错导致 SSH 起不来
-sudo sshd -t && sudo systemctl reload sshd
+sudo sshd -t && (sudo systemctl reload ssh || sudo systemctl reload sshd)
+
+# 强制用 sshd -T 复核最终生效策略（不要只凭肉眼看配置文件！）
+sudo sshd -T | grep -E '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|maxauthtries) '
 
 # 安装并启动 fail2ban 防暴破
 sudo apt-get update && sudo apt-get install -y fail2ban
 sudo systemctl enable --now fail2ban
 ```
 
-> 如果你的 VPS 目前只有 `root` 账号、还没新建普通 `sudo` 用户，请**先创建普通用户并把 `~/.ssh/authorized_keys` 复制过去测试通过**，再去设置 `PermitRootLogin no`！
+> 💡 **一键防锁死脚本：** 如果你想自动完成公钥存在性预检、旧配置备份、语法校验失败自动回滚与 `01-*.conf` 写入，可直接使用配套脚本 [`vps-singbox-proxy-architecture/scripts/ssh-pubkey-hardening.sh`](https://github.com/sixgod-Code/vps-singbox-proxy-architecture/blob/main/scripts/ssh-pubkey-hardening.sh)（支持仅用 `root` 公钥登录的 `PermitRootLogin prohibit-password` 模式，也支持指定普通 `sudo` 用户并 `PERMIT_ROOT_LOGIN=no`）。
+>
+> 如果你的 VPS 目前只有 `root` 账号、还没新建普通 `sudo` 用户，请**先创建普通用户并把 `~/.ssh/authorized_keys` 复制过去测试通过**，再去设置 `PermitRootLogin no`（或暂设为 `PermitRootLogin prohibit-password` 仅允许 root 公钥登录）！
 
 ---
 
